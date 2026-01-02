@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Phần mềm Tách Lịch 24H</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: auto;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            box-sizing: border-box;
+        }
+        
+        button {
+            width: 48%;
+            padding: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+        
+        .add {
+            background: #007bff;
+            color: white;
+        }
+        
+        .del {
+            background: #dc3545;
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        
+        td,
+        th {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <h2>Lập Lịch Tự Động Tách</h2>
+        <form id="taskForm">
+            <input type="text" name="name" id="n" placeholder="Tên việc" required autofocus>
+            <input type="text" name="start" placeholder="Bắt đầu (ví dụ 08:00)" required>
+            <input type="text" name="end" placeholder="Kết thúc (ví dụ 11:00)" required>
+            <button type="submit" class="add">Thêm & Tách</button>
+            <button type="button" id="c" class="del">Xóa hết</button>
+        </form>
+        <table id="tbl">
+            <tbody id="content">
+                {% for item in schedule %}
+                <tr>
+                    <td><b>{{ item.start }} - {{ item.end }}</b></td>
+                    <td>{{ item.name }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const f = document.getElementById('taskForm');
+        // Hàm xử lý "nhập cái hiện luôn"
+        async function refresh(data) {
+            const r = await fetch('/', {
+                method: 'POST',
+                body: data
+            });
+            const t = await r.text();
+            const d = new DOMParser().parseFromString(t, 'text/html');
+            document.getElementById('content').innerHTML = d.getElementById('content').innerHTML;
+        }
+        f.onsubmit = async(e) => {
+            e.preventDefault();
+            await refresh(new FormData(f));
+            f.reset();
+            document.getElementById('n').focus();
+        };
+        document.getElementById('c').onclick = async() => {
+            const fd = new FormData();
+            fd.append('clear', 'true');
+            await refresh(fd);
+        };
+    </script>
+</body>
+
+</html>
